@@ -6,6 +6,7 @@ from sklearn.ensemble import RandomForestClassifier, VotingClassifier, HistGradi
 from sklearn.metrics import mean_absolute_error, mean_squared_error, accuracy_score, precision_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+import joblib
 
 # ---------------------------------------------------------
 # 1. DATA INGESTION & CLEANING
@@ -118,3 +119,16 @@ rain_predictions["prediction_class"] = (rain_predictions["prediction"] > 0.5).as
 
 print(f"🌧️ Rain Ensemble Accuracy: {accuracy_score(rain_predictions['actual'], rain_predictions['prediction_class']):.2f}")
 print(f"🌧️ Rain Ensemble Precision: {precision_score(rain_predictions['actual'], rain_predictions['prediction_class'], zero_division=0):.2f}")
+
+
+
+# (Keep all your existing training code above this)
+
+print("💾 Saving models for the Streamlit app...")
+# Save the trained models to your folder
+joblib.dump(ensemble_temp_model, 'temp_model.pkl')
+joblib.dump(ensemble_rain_model, 'rain_model.pkl')
+
+# We also need to save the list of predictors so the app knows exactly what columns to feed the model
+joblib.dump(list(predictors), 'predictors.pkl')
+print("✅ Models saved successfully!")

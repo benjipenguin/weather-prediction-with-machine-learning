@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-import j
+import joblib
 
 # ---------------------------------------------------------
 # 1. UI CONFIGURATION & SLIDERS

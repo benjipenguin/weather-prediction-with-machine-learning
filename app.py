@@ -1,54 +1,79 @@
 import streamlit as st
 import pandas as pd
-import joblib
-import numpy as np
+import j
 
-# 1. Load the trained model and preprocessing assets
-@st.cache_resource # Keeps the model loaded in memory so it's fast
-def load_assets():
-    model = joblib.load('random_forest_weather_model.pkl')
-    # scaler = joblib.load('scaler.pkl') # Uncomment if you used a scaler
-    return model
+# ---------------------------------------------------------
+# 1. UI CONFIGURATION & SLIDERS
+# ---------------------------------------------------------
+st.set_page_config(page_title="Weather AI Capstone", page_icon="🌦️", layout="centered")
 
-model = load_assets()
+st.title("🌤️ Next-Gen Weather Forecaster")
+st.markdown("### Powered by a Dual-Target Ensemble Machine Learning Architecture")
+st.write("---")
 
-# 2. App Title and Description
-st.title("⛈️ Severe Weather Prediction App")
-st.write("Enter the atmospheric conditions below to predict severe weather events.")
+st.subheader("📊 Input Today's Meteorological Data")
 
-# 3. Create Form Inputs based on your notebook's features
-# (Replace these placeholders with the actual features your Random Forest model uses)
-st.subheader("Atmospheric Parameters")
+# These sliders are exactly where tmax, tmin, and prcp get defined!
 col1, col2 = st.columns(2)
 
 with col1:
-    temperature = st.slider("Temperature (°C)", min_value=-10.0, max_value=50.0, value=25.0)
-    humidity = st.slider("Humidity (%)", min_value=0, max_value=100, value=60)
+    tmax = st.slider("Today's Max Temperature (°F)", min_value=-20.0, max_value=120.0, value=75.0)
+    tmin = st.slider("Today's Min Temperature (°F)", min_value=-20.0, max_value=120.0, value=55.0)
+    prcp = st.number_input("Precipitation (inches)", min_value=0.0, max_value=10.0, value=0.0)
 
 with col2:
-    wind_speed = st.number_input("Wind Speed (km/h)", min_value=0.0, value=15.0)
-    pressure = st.number_input("Barometric Pressure (hPa)", min_value=900, max_value=1050, value=1013)
+    roll_3_tmax = st.number_input("3-Day Temp Trend (°F)", value=73.5)
+    roll_14_tmax = st.number_input("14-Day Temp Trend (°F)", value=70.1)
+    roll_3_prcp = st.number_input("3-Day Rain Trend (inches)", value=0.1)
 
-# 4. Predict Button
-if st.button("Predict Severe Weather"):
-    # Create a dataframe or numpy array with the exact same structure/order as model training
-    input_data = pd.DataFrame([{
-        'Temperature': temperature,
-        'Humidity': humidity,
-        'Wind_Speed': wind_speed,
-        'Pressure': pressure
-    }])
-    
-    # Apply the same preprocessing/scaling if applicable
-    # input_data_scaled = scaler.transform(input_data)
-    
-    # Make prediction
-    prediction = model.predict(input_data)[0]
-    prediction_proba = model.predict_proba(input_data)[0]
-    
-    # 5. Display Result
-    st.subheader("Prediction Result:")
-    if prediction == 1: # Assuming 1 means severe weather
-        st.error(f"⚠️ Warning: Severe Weather Predicted! (Confidence: {prediction_proba[1]:.2%})")
-    else:
-        st.success(f"✅ Clear / Normal Weather Predicted. (Confidence: {prediction_proba[0]:.2%})")
+st.write("---")
+
+# ---------------------------------------------------------
+# 2. BACKEND MODEL CONNECTION
+# ---------------------------------------------------------
+# Load your actual trained models from the .pkl files
+try:
+    temp_model = joblib.load('temp_model.pkl')
+    rain_model = joblib.load('rain_model.pkl')
+    expected_columns = joblib.load('predictors.pkl')
+    models_loaded = True
+except FileNotFoundError:
+    st.error("⚠️ Missing model files! Make sure you ran your ML script first so it creates the .pkl files.")
+    models_loaded = False
+
+if models_loaded:
+    # This button triggers the backend model
+    if st.button("🚀 Predict Tomorrow's Weather", use_container_width=True):
+        
+        # Package the user's slider inputs into a DataFrame
+        input_data = pd.DataFrame({
+            'tmax': [tmax],
+            'tmin': [tmin],
+            'prcp': [prcp],
+            'rolling_3_tmax': [roll_3_tmax],
+            'rolling_14_tmax': [roll_14_tmax],
+            'rolling_3_prcp': [roll_3_prcp]
+        })
+        
+        # Fill any missing columns with 0 so the model doesn't crash
+        for col in expected_columns:
+            if col not in input_data.columns:
+                input_data[col] = 0
+                
+        # Ensure columns are in the exact order the model expects
+        input_data = input_data[expected_columns]
+        
+        # RUN THE ACTUAL ML PREDICTIONS
+        actual_temp_pred = temp_model.predict(input_data)[0]
+        actual_rain_pred = rain_model.predict(input_data)[0]
+        
+        rain_text = "Yes 🌧️" if actual_rain_pred == 1 else "No ☀️"
+        
+        st.success("Ensemble Model Processed Successfully!")
+        
+        # Displaying the results in huge, clean metric cards
+        res_col1, res_col2 = st.columns(2)
+        with res_col1:
+            st.metric(label="🌡️ Predicted Max Temp", value=f"{actual_temp_pred:.2f} °F")
+        with res_col2:
+            st.metric(label="🌧️ Will it Rain?", value=rain_text)

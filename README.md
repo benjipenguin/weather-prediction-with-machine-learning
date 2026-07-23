@@ -1,10 +1,10 @@
-# 🌦️ Atmospheric Forecasting System
+# Atmospheric Forecasting System
 
 A machine learning pipeline and interactive Streamlit web application designed to predict tomorrow's maximum temperature and rain occurrence using dual-target ensemble models.
 
 ---
 
-## 📌 Project Overview
+## Project Overview
 
 Predicting atmospheric conditions is a non-linear, time-series challenge. Instead of relying on a single estimator, this project utilizes a **Dual-Target Machine Learning Framework** combining linear and tree-based models with a backtesting engine to prevent data leakage.
 
@@ -16,7 +16,7 @@ Predicting atmospheric conditions is a non-linear, time-series challenge. Instea
 
 ---
 
-## 🏗️ Architecture & Metrics
+## Architecture & Metrics
 
 | Pipeline | Target Type | Models Ensembled | Primary Evaluation Metric |
 | :--- | :--- | :--- | :--- |
@@ -27,7 +27,7 @@ Predicting atmospheric conditions is a non-linear, time-series challenge. Instea
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```text
 ├── app.py              # Streamlit Web Application (UI)
@@ -36,5 +36,4 @@ Predicting atmospheric conditions is a non-linear, time-series challenge. Instea
 ├── temp_model.pkl      # Serialized Voting Regressor
 ├── rain_model.pkl      # Serialized Voting Classifier
 ├── predictors.pkl      # Feature column mappings for inference
-├── requirements.txt    # Project dependencies for cloud deployment
 └── README.md           # Project Documentation
